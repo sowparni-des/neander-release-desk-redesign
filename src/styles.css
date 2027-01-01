@@ -258,3 +258,34 @@ button { cursor: pointer; }
 .mock-body dt { color: #5f6270; font-size: 0.8125rem; }
 .mock-body dd { border: 1px solid #d9dae0; border-radius: 5px; margin-top: 3px; padding: 6px 10px; }
 .mock-button { background: #3d404d; border-radius: 5px; color: #fff; display: inline-block; font-size: 0.8125rem; font-weight: 600; padding: 7px 14px; }
+
+/* Release list */
+.list-header { align-items: end; display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; }
+.list-header p { color: var(--muted); margin-top: 4px; }
+.search { flex: 0 1 320px; position: relative; }
+.search svg { fill: none; left: 12px; pointer-events: none; position: absolute; stroke: var(--muted); stroke-linecap: round; stroke-width: 1.8; top: 13px; }
+.search input { padding-left: 38px; }
+.tabs { border-bottom: 1px solid var(--line); display: flex; gap: 4px 24px; margin-top: 20px; overflow-x: auto; position: relative; scrollbar-width: none; }
+.tabs button { background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); flex: none; font-size: 0.9375rem; min-height: 44px; padding: 8px 0 6px; }
+.tabs button:hover { color: inherit; }
+.tabs button[aria-pressed="true"] { border-color: #5145a0; color: #373080; font-weight: 600; }
+.tabs button:focus-visible { outline-offset: -3px; }
+.tabs span { font-variant-numeric: tabular-nums; margin-left: 3px; }
+.group { margin-top: 28px; }
+.group h2 { font-size: 0.9375rem; }
+.group ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.row { align-items: center; border-top: 1px solid var(--line); display: grid; font-size: 0.875rem; gap: 4px 24px; grid-template-columns: minmax(0, 1fr) 116px 120px 152px; padding: 14px 12px; position: relative; }
+.row:last-child { border-bottom: 1px solid var(--line); }
+.row:hover { background: #f5f4fb; }
+.row a { color: inherit; font-size: 1rem; font-weight: 600; text-decoration: none; }
+.row a::after { content: ""; inset: 0; position: absolute; }
+.row:hover a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.row a:focus-visible { outline: none; }
+.row:has(a:focus-visible) { outline: 3px solid #4c40ac; outline-offset: -3px; }
+.row-main p, .row-area, .row-date { color: var(--muted); }
+.row-area { display: block; }
+.priority { color: var(--muted); }
+.priority[data-priority="High"] { color: #a1223f; font-weight: 600; }
+.empty { padding: 56px 0; text-align: center; }
+.empty .button { margin-top: 14px; }
+.sr-only { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
