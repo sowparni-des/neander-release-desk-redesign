@@ -3,11 +3,8 @@ import type { Comment, Decision, Release } from './releases';
 
 const storageKey = 'release-desk-reviews-v1';
 
-interface Review extends Comment {
-  decision: Decision;
-}
-
-type Reviews = Record<string, Review[]>;
+// Comments and decisions share one timeline. Only entries with a decision change the status.
+export type Reviews = Record<string, Comment[]>;
 
 function readReviews(): Reviews {
   try {
@@ -58,16 +55,28 @@ function saveReviews(next: Reviews) {
   notify();
 }
 
-export function recordReview(releaseId: string, decision: Decision, text: string) {
+function addEntry(releaseId: string, entry: Pick<Comment, 'text' | 'decision'>) {
   const earlier = reviews[releaseId] ?? [];
-  const review = { author: 'You', date: new Date().toISOString(), text, decision };
-  saveReviews({ ...reviews, [releaseId]: [...earlier, review] });
+  const added = { author: 'You', date: new Date().toISOString(), ...entry };
+  saveReviews({ ...reviews, [releaseId]: [...earlier, added] });
+}
+
+export function addComment(releaseId: string, text: string) {
+  addEntry(releaseId, { text });
+}
+
+export function recordDecision(releaseId: string, decision: Decision, text: string) {
+  addEntry(releaseId, { text, decision });
 }
 
 export function resetReviews() {
   saveReviews({});
 }
 
+export function latestDecision(releaseId: string, reviews: Reviews) {
+  return reviews[releaseId]?.filter((entry) => entry.decision).at(-1);
+}
+
 export function currentStatus(release: Release, reviews: Reviews) {
-  return reviews[release.id]?.at(-1)?.decision ?? release.status;
+  return latestDecision(release.id, reviews)?.decision ?? release.status;
 }

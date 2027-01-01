@@ -2,22 +2,12 @@ import { createRoot } from 'react-dom/client';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { releases, statuses } from './releases';
-import type { Decision, Release, Status } from './releases';
-import { currentStatus, recordReview, resetReviews, useReviews } from './reviews';
+import type { Decision, Release } from './releases';
+import { Discussion } from './Discussion';
+import { currentStatus, recordDecision, resetReviews, useReviews } from './reviews';
+import { DateLabel, StatusBadge } from './ui';
+import { clearUnsent } from './unsent';
 import './styles.css';
-
-const dateFormatter = new Intl.DateTimeFormat('en-US', {
-  dateStyle: 'medium',
-  timeZone: 'UTC',
-});
-
-function DateLabel({ date }: { date: string }) {
-  return <time dateTime={date}>{dateFormatter.format(new Date(date))}</time>;
-}
-
-function StatusBadge({ status }: { status: Status }) {
-  return <span className="badge" data-status={status}>{status}</span>;
-}
 
 function useRoute() {
   const [route, setRoute] = useState(window.location.hash);
@@ -57,6 +47,7 @@ function App() {
   function resetDemo() {
     if (!window.confirm('Reset all demo review decisions and added comments?')) return;
     resetReviews();
+    clearUnsent();
     setSearch('');
     setFilter('');
     setResetNotice('Demo data reset.');
@@ -175,7 +166,7 @@ function ReleaseDetail({ release }: { release: Release }) {
       return;
     }
 
-    recordReview(release.id, decision, text);
+    recordDecision(release.id, decision, text);
     setComment('');
     setError('');
     setNotice(decision === 'Approved' ? 'Release approved.' : 'Changes requested.');
@@ -244,21 +235,9 @@ function ReleaseDetail({ release }: { release: Release }) {
               <p className="notice" role="status">{notice}</p>
             </form>
           </section>
-          <section className="panel detail-panel">
-            <h2>Review comments</h2>
-            <ol className="comments">
-              {[...release.comments, ...reviewHistory].map((entry, index) => (
-                <li key={index}>
-                  <div className="comment-meta">
-                    <strong>{entry.author}</strong>
-                    <DateLabel date={entry.date} />
-                  </div>
-                  {entry.decision && <StatusBadge status={entry.decision} />}
-                  {entry.text && <p>{entry.text}</p>}
-                </li>
-              ))}
-            </ol>
-          </section>
+          <div className="panel detail-panel">
+            <Discussion release={release} added={reviewHistory} />
+          </div>
         </div>
       </div>
     </>
