@@ -44,8 +44,12 @@ function App() {
   function changeFilters(filters: Filters) {
     // Replace rather than push, so typing a search doesn't fill up the back button.
     const next = listRoute(filters);
-    window.history.replaceState(null, '', next);
     setRoute(next);
+    try {
+      window.history.replaceState(null, '', next);
+    } catch {
+      // Embedded previews can block address changes. Filtering still works without it.
+    }
   }
 
   function resetDemo() {
