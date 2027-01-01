@@ -61,7 +61,8 @@ export function ReleaseList({ reviews, filters, onChange }: Props) {
     .flatMap(({ items }) => items)
     .sort((a, b) => a.reviewDate.localeCompare(b.reviewDate));
   const visibleCount = byDate.length;
-  const waiting = releases.filter((item) => currentStatus(item, reviews) === 'Pending review').length;
+  const queue = releases.filter((item) => currentStatus(item, reviews) === 'Pending review').sort(byUrgency);
+  const waiting = queue.length;
 
   useEffect(() => {
     // On narrow screens the tabs scroll sideways. Keep the selected one in view.
@@ -73,12 +74,15 @@ export function ReleaseList({ reviews, filters, onChange }: Props) {
   return (
     <>
       <header className="list-header">
-        <h1 tabIndex={-1}>Releases</h1>
-        <p>
-          {waiting === 0 && 'Nothing is waiting for review.'}
-          {waiting === 1 && '1 release is waiting for review.'}
-          {waiting > 1 && `${waiting} releases are waiting for review.`}
-        </p>
+        <div>
+          <h1 tabIndex={-1}>Releases</h1>
+          <p>{waiting === 0 ? 'Nothing waiting for review' : `${waiting} waiting for review`}</p>
+        </div>
+        {waiting > 0 && (
+          <a className="button primary" href={`#/releases/${queue[0].id}`}>
+            Start review
+          </a>
+        )}
       </header>
 
       <div className="search">

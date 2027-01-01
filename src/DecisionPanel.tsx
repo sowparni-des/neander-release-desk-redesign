@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { Decision, Release } from './releases';
 import { currentStatus, latestDecision, recordDecision, setDecisionNote, undoDecision } from './reviews';
 import type { Reviews } from './reviews';
-import { DateLabel } from './ui';
+import { DateLabel, DecisionIcon } from './ui';
 import { useUnsent } from './unsent';
 
 interface Props {
@@ -89,7 +89,7 @@ export function DecisionPanel({ release, reviews, next }: Props) {
     return (
       <section className="decision" data-result={status} aria-labelledby="decision-heading">
         <div className={justDecided ? 'result is-new' : 'result'}>
-          <ResultIcon approved={status === 'Approved'} />
+          <DecisionIcon decision={status} />
           <div className="result-text">
             <h2 id="decision-heading" ref={heading} tabIndex={-1}>
               {!mine && status}
@@ -116,7 +116,7 @@ export function DecisionPanel({ release, reviews, next }: Props) {
         {note !== null && (
           <>
             <div className="decision-field">
-              <label htmlFor="decision-note">Note for the team</label>
+              <label className="field-label" htmlFor="decision-note">Note for the team</label>
               <textarea
                 id="decision-note"
                 ref={input}
@@ -193,7 +193,7 @@ export function DecisionPanel({ release, reviews, next }: Props) {
         </fieldset>
       )}
       <div className="decision-field">
-        <label htmlFor="decision-text">{fieldLabels[outcome]}</label>
+        <label className="field-label" htmlFor="decision-text">{fieldLabels[outcome]}</label>
         <textarea
           id="decision-text"
           ref={input}
@@ -231,12 +231,3 @@ const submitLabels: Record<Decision, string> = {
   'Pending review': 'Move back to review',
   Approved: 'Approve',
 };
-
-function ResultIcon({ approved }: { approved: boolean }) {
-  return (
-    <svg className="result-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-      <circle cx="10" cy="10" r="10" />
-      <path d={approved ? 'M5.8 10.4l2.8 2.8 5.6-6' : 'M10 5.2v5.8M10 14.3v.2'} />
-    </svg>
-  );
-}
