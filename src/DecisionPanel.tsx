@@ -26,7 +26,7 @@ export function DecisionPanel({ release, reviews, next }: Props) {
 
   // The buttons are swapped out as you use them, so move focus to what replaced them.
   const focusHeading = () => requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
-  const focusInput = () => requestAnimationFrame(() => input.current?.focus());
+  const focusInput = () => requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
 
   function open(nextMode: string) {
     setMode(nextMode);
@@ -79,7 +79,7 @@ export function DecisionPanel({ release, reviews, next }: Props) {
   if (decided && !changing) {
     return (
       <section className="decision" data-result={status} aria-labelledby="decision-heading">
-        <div className="result" key={mine?.date}>
+        <div className={mine ? 'result is-mine' : 'result'} key={mine?.date}>
           <h2 id="decision-heading" ref={heading} tabIndex={-1}>
             <ResultIcon approved={status === 'Approved'} />
             {!mine && status}
