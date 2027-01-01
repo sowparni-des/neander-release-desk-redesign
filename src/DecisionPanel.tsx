@@ -85,29 +85,29 @@ export function DecisionPanel({ release, reviews, next }: Props) {
     return (
       <section className="decision" data-result={status} aria-labelledby="decision-heading">
         <div className={justDecided ? 'result is-new' : 'result'}>
-          <h2 id="decision-heading" ref={heading} tabIndex={-1}>
-            <ResultIcon approved={status === 'Approved'} />
-            {!mine && status}
-            {mine && (status === 'Approved' ? 'You approved this' : 'You requested changes')}
-          </h2>
+          <ResultIcon approved={status === 'Approved'} />
+          <div className="result-text">
+            <h2 id="decision-heading" ref={heading} tabIndex={-1}>
+              {!mine && status}
+              {mine && (status === 'Approved' ? 'You approved this' : 'You requested changes')}
+            </h2>
+            {mine && !justDecided && <p><DateLabel date={mine.date} /></p>}
+            {justDecided && status === 'Approved' && note === null && (
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => {
+                  setNote(mine?.text ?? '');
+                  focusInput();
+                }}
+              >
+                {mine?.text ? 'Edit note' : 'Add a note'}
+              </button>
+            )}
+          </div>
           {justDecided && note === null && (
-            <div className="result-links">
-              <button type="button" className="text-button" onClick={undo}>Undo</button>
-              {status === 'Approved' && (
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => {
-                    setNote(mine?.text ?? '');
-                    focusInput();
-                  }}
-                >
-                  {mine?.text ? 'Edit note' : 'Add a note'}
-                </button>
-              )}
-            </div>
+            <button type="button" className="undo" onClick={undo}>Undo</button>
           )}
-          {mine && !justDecided && <p className="result-date"><DateLabel date={mine.date} /></p>}
         </div>
         {note !== null && (
           <>
@@ -128,15 +128,18 @@ export function DecisionPanel({ release, reviews, next }: Props) {
             </div>
           </>
         )}
-        {note === null && (
+        {note === null && justDecided && (
+          <div className="up-next">
+            <p className="up-next-label">{next ? 'Up next' : 'Nothing else is waiting for review.'}</p>
+            {next && <p className="up-next-title">{next.title}</p>}
+            <a className="button primary" href={next ? `#/releases/${next.id}` : '#/'}>
+              {next ? 'Review next item' : 'Back to releases'}
+            </a>
+          </div>
+        )}
+        {note === null && !justDecided && (
           <div className="decision-actions">
-            {justDecided ? (
-              <a className="button primary" href={next ? `#/releases/${next.id}` : '#/'}>
-                {next ? 'Review next item' : 'All reviewed. Back to releases'}
-              </a>
-            ) : (
-              <button type="button" className="button" onClick={() => open('change')}>Change decision</button>
-            )}
+            <button type="button" className="button" onClick={() => open('change')}>Change decision</button>
           </div>
         )}
       </section>

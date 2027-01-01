@@ -33,6 +33,11 @@ export function listRoute({ search, status, sort }: Filters) {
   return query ? `#/?${query}` : '#/';
 }
 
+const sortOptions = [
+  { value: 'urgent', label: 'Most urgent' },
+  { value: 'date', label: 'Review date' },
+] as const;
+
 interface Props {
   reviews: Reviews;
   filters: Filters;
@@ -42,6 +47,7 @@ interface Props {
 export function ReleaseList({ reviews, filters, onChange }: Props) {
   const { search, status, sort } = filters;
   const tabs = useRef<HTMLDivElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
   const query = search.trim().toLowerCase();
   const matches = releases.filter((item) =>
     [item.title, item.id, item.owner, item.area, item.description].join(' ').toLowerCase().includes(query),
@@ -75,19 +81,38 @@ export function ReleaseList({ reviews, filters, onChange }: Props) {
         </p>
       </header>
 
-      <label className="search">
-        <span className="sr-only">Search releases</span>
+      <div className="search">
+        <label className="sr-only" htmlFor="search">
+          Search releases
+        </label>
         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
           <circle cx="8.5" cy="8.5" r="5.5" />
           <path d="M13 13l4 4" />
         </svg>
         <input
+          id="search"
+          ref={searchInput}
           type="search"
           placeholder="Search title, owner or area"
           value={search}
           onChange={(event) => onChange({ ...filters, search: event.target.value })}
         />
-      </label>
+        {search && (
+          <button
+            type="button"
+            className="search-clear"
+            aria-label="Clear search"
+            onClick={() => {
+              onChange({ ...filters, search: '' });
+              searchInput.current?.focus();
+            }}
+          >
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <path d="M5 5l10 10M15 5L5 15" />
+            </svg>
+          </button>
+        )}
+      </div>
 
       <div className="toolbar">
         <div className="tabs" role="group" aria-label="Filter by status" ref={tabs}>
@@ -109,18 +134,21 @@ export function ReleaseList({ reviews, filters, onChange }: Props) {
             </button>
           ))}
         </div>
-        <label className="sort">
-          Sort by
-          <select
-            value={sort}
-            onChange={(event) =>
-              onChange({ ...filters, sort: event.target.value === 'date' ? 'date' : 'urgent' })
-            }
-          >
-            <option value="urgent">Most urgent</option>
-            <option value="date">Review date</option>
-          </select>
-        </label>
+        <div className="sort" role="group" aria-labelledby="sort-label">
+          <span id="sort-label">Sort by</span>
+          <div className="switch">
+            {sortOptions.map(({ value, label }) => (
+              <button
+                type="button"
+                key={value}
+                aria-pressed={sort === value}
+                onClick={() => onChange({ ...filters, sort: value })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       <p className="sr-only" role="status">
