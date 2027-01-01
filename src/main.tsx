@@ -1,10 +1,8 @@
 import { createRoot } from 'react-dom/client';
 import { useEffect, useRef, useState } from 'react';
 import { releases, statuses } from './releases';
-import type { Release } from './releases';
-import { DecisionPanel } from './DecisionPanel';
-import { Discussion } from './Discussion';
-import { byUrgency, currentStatus, resetReviews, useReviews } from './reviews';
+import { ReleaseDetail } from './ReleaseDetail';
+import { currentStatus, resetReviews, useReviews } from './reviews';
 import { DateLabel, StatusBadge } from './ui';
 import { clearUnsent } from './unsent';
 import './styles.css';
@@ -131,7 +129,7 @@ function App() {
               </section>
             </>
           )}
-          {release && <ReleaseDetail key={release.id} release={release} />}
+          {release && <ReleaseDetail key={release.id} release={release} reviews={reviews} backHref="#/" />}
           {!isOverview && !release && (
             <div className="panel page-heading">
               <h1 tabIndex={-1}>Release unavailable</h1>
@@ -139,62 +137,6 @@ function App() {
             </div>
           )}
         </main>
-      </div>
-    </>
-  );
-}
-
-function ReleaseDetail({ release }: { release: Release }) {
-  const reviews = useReviews();
-  const reviewHistory = reviews[release.id] ?? [];
-  const next = releases
-    .filter((item) => item.id !== release.id && currentStatus(item, reviews) === 'Pending review')
-    .sort(byUrgency)[0];
-
-  return (
-    <>
-      <a className="back-link" href="#/">← Back to releases</a>
-      <header className="panel page-heading detail-heading">
-        <p className="release-id">{release.id}</p>
-        <h1 tabIndex={-1}>{release.title}</h1>
-        <p>{release.description}</p>
-        <div className="row-badges">
-          <StatusBadge status={currentStatus(release, reviews)} />
-          <span className="badge priority" data-priority={release.priority}>{release.priority} priority</span>
-        </div>
-      </header>
-      <div className="detail-grid">
-        <div className="detail-column">
-          <section className="panel detail-panel">
-            <h2>Release context</h2>
-            <p>{release.context}</p>
-            <dl className="details">
-              <div><dt>Owner</dt><dd>{release.owner}</dd></div>
-              <div><dt>Product area</dt><dd>{release.area}</dd></div>
-              <div><dt>Review date</dt><dd><DateLabel date={release.reviewDate} /></dd></div>
-            </dl>
-          </section>
-          <section className="panel detail-panel">
-            <h2>Proposed change preview</h2>
-            <figure className="preview">
-              <figcaption>{release.preview.title}</figcaption>
-              <dl className="preview-rows">
-                {release.preview.rows.map(([label, value]) => (
-                  <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-                ))}
-              </dl>
-              <span className="preview-action">{release.preview.action}</span>
-            </figure>
-          </section>
-        </div>
-        <div className="detail-column">
-          <div className="panel detail-panel">
-            <Discussion release={release} added={reviewHistory} />
-          </div>
-          <div className="panel detail-panel">
-            <DecisionPanel release={release} reviews={reviews} next={next} />
-          </div>
-        </div>
       </div>
     </>
   );

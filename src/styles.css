@@ -235,3 +235,26 @@ button { cursor: pointer; }
   @keyframes settle { from { opacity: 0; transform: translateY(6px); } }
   @keyframes draw { from { stroke-dashoffset: 14; } }
 }
+
+/* Release page */
+.detail { align-items: start; display: grid; gap: 40px 56px; grid-template-columns: minmax(0, 1fr) 320px; }
+.detail-main { display: grid; gap: 40px; min-width: 0; }
+.detail-main section > p { margin-top: 8px; max-width: 68ch; }
+.eyebrow { color: var(--muted); font-size: 0.875rem; }
+.lede { font-size: 1.0625rem; margin-top: 6px; }
+.facts { align-items: center; color: var(--muted); display: flex; flex-wrap: wrap; font-size: 0.875rem; gap: 6px 18px; margin-top: 14px; }
+.focus { border-left: 3px solid #5145a0; margin-top: 18px; max-width: 68ch; padding-left: 14px; }
+.focus h3 { font-size: 0.9375rem; margin: 0; }
+.preview-heading { align-items: center; display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.preview-tag { border: 1px dashed #8c8f9f; border-radius: 4px; color: var(--muted); font-size: 0.8125rem; padding: 1px 7px; }
+.stage { background: #e6e7ec; border-radius: 10px; margin-top: 12px; padding: 28px 20px 16px; text-align: center; }
+.stage figcaption { color: #4b4e5e; font-size: 0.875rem; margin-top: 16px; }
+.mock { background: #fff; border-radius: 8px; box-shadow: 0 1px 2px #1b1d2b26, 0 10px 28px #1b1d2b24; cursor: default; margin: 0 auto; max-width: 400px; overflow: hidden; text-align: left; }
+.mock-bar { background: #f4f4f6; border-bottom: 1px solid #e3e4e9; display: flex; gap: 5px; padding: 9px 12px; }
+.mock-bar i { background: #c6c8d0; border-radius: 50%; height: 8px; width: 8px; }
+.mock-body { font-size: 0.875rem; padding: 18px 20px 20px; }
+.mock-title { font-size: 1rem; font-weight: 600; }
+.mock-body dl { display: grid; gap: 10px; margin: 14px 0 18px; }
+.mock-body dt { color: #5f6270; font-size: 0.8125rem; }
+.mock-body dd { border: 1px solid #d9dae0; border-radius: 5px; margin-top: 3px; padding: 6px 10px; }
+.mock-button { background: #3d404d; border-radius: 5px; color: #fff; display: inline-block; font-size: 0.8125rem; font-weight: 600; padding: 7px 14px; }
