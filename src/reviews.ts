@@ -69,6 +69,24 @@ export function recordDecision(releaseId: string, decision: Decision, text: stri
   addEntry(releaseId, { text, decision });
 }
 
+export function editComment(releaseId: string, comment: Comment, text: string) {
+  const entries = reviews[releaseId] ?? [];
+  saveReviews({
+    ...reviews,
+    [releaseId]: entries.map((entry) => (entry === comment ? { ...entry, text, edited: true } : entry)),
+  });
+}
+
+export function deleteComment(releaseId: string, comment: Comment) {
+  const entries = reviews[releaseId] ?? [];
+  saveReviews({ ...reviews, [releaseId]: entries.filter((entry) => entry !== comment) });
+}
+
+export function restoreComment(releaseId: string, comment: Comment) {
+  const entries = [...(reviews[releaseId] ?? []), comment];
+  saveReviews({ ...reviews, [releaseId]: entries.sort((a, b) => a.date.localeCompare(b.date)) });
+}
+
 export function setDecisionNote(releaseId: string, text: string) {
   const entries = reviews[releaseId] ?? [];
   const latest = latestDecision(releaseId, reviews);

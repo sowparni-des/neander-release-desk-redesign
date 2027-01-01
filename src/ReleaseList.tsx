@@ -102,6 +102,8 @@ export function ReleaseList({ reviews, filters, onChange }: Props) {
             type="button"
             className="search-clear"
             aria-label="Clear search"
+            // Keep focus in the search box while the mouse is down, so its outline doesn't flicker.
+            onMouseDown={(event) => event.preventDefault()}
             onClick={() => {
               onChange({ ...filters, search: '' });
               searchInput.current?.focus();

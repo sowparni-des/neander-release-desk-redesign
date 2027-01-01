@@ -9,6 +9,7 @@ export interface Comment {
   date: string;
   text: string;
   decision?: Decision;
+  edited?: boolean;
 }
 
 interface Preview {
