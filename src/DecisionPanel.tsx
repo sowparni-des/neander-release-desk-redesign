@@ -15,6 +15,7 @@ export function DecisionPanel({ release, reviews, next }: Props) {
   // '' shows the buttons or the result. 'request' and 'change' open a text box.
   const [mode, setMode] = useUnsent(release.id, 'mode');
   const [text, setText] = useUnsent(release.id, 'decision');
+  const [target, setTarget] = useState<Decision | null>(null);
   const [error, setError] = useState('');
   // A decision can be undone silently until you leave the page. After that, other
   // people may have acted on it, so changing it needs a reason they can read.
@@ -33,8 +34,11 @@ export function DecisionPanel({ release, reviews, next }: Props) {
 
   function open(nextMode: 'request' | 'change') {
     setMode(nextMode);
+    setTarget(null);
     setError('');
-    focusInput();
+    // When changing a decision, the outcome comes before the text, so start at the top.
+    if (nextMode === 'change') focusHeading();
+    else focusInput();
   }
 
   function close() {
@@ -122,9 +126,9 @@ export function DecisionPanel({ release, reviews, next }: Props) {
                 onChange={(event) => setNote(event.target.value)}
               />
             </div>
-            <div className="decision-actions">
+            <div className="decision-submit">
               <button type="button" className="button primary" onClick={saveNote}>Save note</button>
-              <button type="button" className="button" onClick={close}>Cancel</button>
+              <button type="button" className="button quiet" onClick={close}>Cancel</button>
             </div>
           </>
         )}
@@ -146,67 +150,87 @@ export function DecisionPanel({ release, reviews, next }: Props) {
     );
   }
 
-  const label = mode === 'change' ? 'Why is this changing?' : 'What needs to change?';
+  if (mode === '') {
+    return (
+      <section className="decision" aria-labelledby="decision-heading">
+        <h2 id="decision-heading" ref={heading} tabIndex={-1}>Your decision</h2>
+        <div className="decision-actions">
+          <button type="button" className="button primary" onClick={() => decide('Approved')}>Approve</button>
+          <button type="button" className="button" onClick={() => open('request')}>Request changes</button>
+        </div>
+      </section>
+    );
+  }
+
+  // Changing a decision starts with where it should go. A new request skips that step.
+  const options: Decision[] = status === 'Approved'
+    ? ['Changes requested', 'Pending review']
+    : ['Approved', 'Pending review'];
+  const outcome: Decision = mode === 'request' ? 'Changes requested' : target ?? options[0];
+
   return (
     <section className="decision" aria-labelledby="decision-heading">
       <h2 id="decision-heading" ref={heading} tabIndex={-1}>
-        {mode === '' && 'Your decision'}
-        {mode === 'request' && 'Request changes'}
-        {mode === 'change' && 'Change decision'}
+        {mode === 'request' ? 'Request changes' : 'Change decision'}
       </h2>
-      {mode !== '' && (
-        <div className="decision-field">
-          <label htmlFor="decision-text">{label}</label>
-          <textarea
-            id="decision-text"
-            ref={input}
-            rows={3}
-            maxLength={1000}
-            value={text}
-            onChange={(event) => {
-              setText(event.target.value);
-              setError('');
-            }}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? 'decision-hint decision-error' : 'decision-hint'}
-          />
-          {error && <p id="decision-error" className="field-error" role="alert">{error}</p>}
-          <p id="decision-hint" className="field-hint">
-            {mode === 'change' && status === 'Changes requested'
-              ? 'Everyone can see this. It’s optional if you’re approving.'
-              : 'Everyone can see this in the discussion.'}
-          </p>
-        </div>
+      {mode === 'change' && (
+        <fieldset className="outcomes">
+          <legend>Change from “{status}” to</legend>
+          {options.map((option) => (
+            <label key={option}>
+              <input
+                type="radio"
+                name="outcome"
+                checked={outcome === option}
+                onChange={() => {
+                  setTarget(option);
+                  setError('');
+                }}
+              />
+              {option}
+            </label>
+          ))}
+        </fieldset>
       )}
-      <div className="decision-actions">
-        {(mode === '' || (mode === 'change' && status === 'Changes requested')) && (
-          <button type="button" className="button primary" onClick={() => decide('Approved')}>Approve</button>
-        )}
-        {mode === '' && (
-          <button type="button" className="button" onClick={() => open('request')}>Request changes</button>
-        )}
-        {mode === 'request' && (
-          <button type="button" className="button primary" onClick={() => decide('Changes requested')}>
-            Send request
-          </button>
-        )}
-        {mode === 'change' && (
-          <>
-            {status === 'Approved' && (
-              <button type="button" className="button" onClick={() => decide('Changes requested')}>
-                Request changes
-              </button>
-            )}
-            <button type="button" className="button" onClick={() => decide('Pending review')}>
-              Move back to review
-            </button>
-          </>
-        )}
-        {mode !== '' && <button type="button" className="button quiet" onClick={close}>Cancel</button>}
+      <div className="decision-field">
+        <label htmlFor="decision-text">{fieldLabels[outcome]}</label>
+        <textarea
+          id="decision-text"
+          ref={input}
+          rows={3}
+          maxLength={1000}
+          value={text}
+          onChange={(event) => {
+            setText(event.target.value);
+            setError('');
+          }}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? 'decision-hint decision-error' : 'decision-hint'}
+        />
+        {error && <p id="decision-error" className="field-error" role="alert">{error}</p>}
+        <p id="decision-hint" className="field-hint">Your team will see this in the discussion.</p>
+      </div>
+      <div className="decision-submit">
+        <button type="button" className="button primary" onClick={() => decide(outcome)}>
+          {submitLabels[outcome]}
+        </button>
+        <button type="button" className="button quiet" onClick={close}>Cancel</button>
       </div>
     </section>
   );
 }
+
+const fieldLabels: Record<Decision, string> = {
+  'Changes requested': 'What needs to change?',
+  'Pending review': 'Why does it need another review?',
+  Approved: 'Note (optional)',
+};
+
+const submitLabels: Record<Decision, string> = {
+  'Changes requested': 'Request changes',
+  'Pending review': 'Move back to review',
+  Approved: 'Approve',
+};
 
 function ResultIcon({ approved }: { approved: boolean }) {
   return (

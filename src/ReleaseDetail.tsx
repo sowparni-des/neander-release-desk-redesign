@@ -4,7 +4,7 @@ import { DecisionPanel } from './DecisionPanel';
 import { Discussion } from './Discussion';
 import { byUrgency, currentStatus } from './reviews';
 import type { Reviews } from './reviews';
-import { DateLabel, PriorityLabel, StatusBadge } from './ui';
+import { DateLabel, StatusBadge } from './ui';
 
 interface Props {
   release: Release;
@@ -27,12 +27,15 @@ export function ReleaseDetail({ release, reviews, backHref }: Props) {
             <p className="eyebrow">{release.id} · {release.area}</p>
             <h1 tabIndex={-1}>{release.title}</h1>
             <p className="lede">{release.description}</p>
-            <div className="facts">
-              <StatusBadge status={currentStatus(release, reviews)} />
-              <PriorityLabel priority={release.priority} />
-              <span>Owner: {release.owner}</span>
-              <span>Review date: <DateLabel date={release.reviewDate} /></span>
-            </div>
+            <dl className="facts">
+              <div><dt>Status</dt><dd><StatusBadge status={currentStatus(release, reviews)} /></dd></div>
+              <div>
+                <dt>Priority</dt>
+                <dd><span className="priority" data-priority={release.priority}>{release.priority}</span></dd>
+              </div>
+              <div><dt>Owner</dt><dd>{release.owner}</dd></div>
+              <div><dt>Review date</dt><dd><DateLabel date={release.reviewDate} /></dd></div>
+            </dl>
           </header>
 
           <section aria-labelledby="context-heading">

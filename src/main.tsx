@@ -6,6 +6,7 @@ import { listRoute, readFilters, ReleaseList } from './ReleaseList';
 import type { Filters } from './ReleaseList';
 import { resetReviews, useReviews } from './reviews';
 import { clearUnsent } from './unsent';
+import '@fontsource-variable/inter';
 import './styles.css';
 
 function App() {

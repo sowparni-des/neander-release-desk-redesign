@@ -170,7 +170,7 @@ function CommentEditor({ comment, onSave, onCancel }: EditorProps) {
       {error && <p id="edit-error" className="field-error" role="alert">{error}</p>}
       <div className="comment-editor-actions">
         <button type="button" className="button primary" onClick={save}>Save</button>
-        <button type="button" className="button" onClick={onCancel}>Cancel</button>
+        <button type="button" className="button quiet" onClick={onCancel}>Cancel</button>
       </div>
     </div>
   );
