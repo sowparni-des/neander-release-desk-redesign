@@ -61,8 +61,7 @@ export function ReleaseList({ reviews, filters, onChange }: Props) {
     .flatMap(({ items }) => items)
     .sort((a, b) => a.reviewDate.localeCompare(b.reviewDate));
   const visibleCount = byDate.length;
-  const queue = releases.filter((item) => currentStatus(item, reviews) === 'Pending review').sort(byUrgency);
-  const waiting = queue.length;
+  const waiting = releases.filter((item) => currentStatus(item, reviews) === 'Pending review').length;
 
   useEffect(() => {
     // On narrow screens the tabs scroll sideways. Keep the selected one in view.
@@ -74,16 +73,9 @@ export function ReleaseList({ reviews, filters, onChange }: Props) {
   return (
     <>
       <header className="list-header">
-        <div>
           <h1 tabIndex={-1}>Releases</h1>
           <p>{waiting === 0 ? 'Nothing waiting for review' : `${waiting} waiting for review`}</p>
-        </div>
-        {waiting > 0 && (
-          <a className="button primary" href={`#/releases/${queue[0].id}`}>
-            Start review
-          </a>
-        )}
-      </header>
+        </header>
 
       <div className="search">
         <label className="sr-only" htmlFor="search">
@@ -163,6 +155,9 @@ export function ReleaseList({ reviews, filters, onChange }: Props) {
 
       {sort === 'date' && visibleCount > 0 && (
         <section className="group" aria-label="Releases by review date">
+          <div className="group-head">
+            <ColumnLabels />
+          </div>
           <ul>
             {byDate.map((item) => (
               <ReleaseRow key={item.id} release={item} status={currentStatus(item, reviews)} />
@@ -172,11 +167,14 @@ export function ReleaseList({ reviews, filters, onChange }: Props) {
       )}
 
       {sort === 'urgent' &&
-        visible.map(({ name, items }) => (
+        visible.map(({ name, items }, index) => (
           <section className="group" key={name} aria-labelledby={`group-${name}`}>
-            <h2 id={`group-${name}`} className={status ? 'sr-only' : undefined} data-status={name}>
-              {name} <span>{items.length}</span>
-            </h2>
+            <div className="group-head">
+              <h2 id={`group-${name}`} data-status={name}>
+                {name} <span>({items.length})</span>
+              </h2>
+              {index === 0 && <ColumnLabels />}
+            </div>
             <ul>
               {items.map((item) => (
                 <ReleaseRow key={item.id} release={item} />
@@ -213,13 +211,24 @@ function ReleaseRow({ release, status }: { release: Release; status?: Status }) 
         <p>{release.description}</p>
       </div>
       <PriorityLabel priority={release.priority} />
-      <span className="row-owner">
-        {release.owner}
-        <span className="row-area">{release.area}</span>
-      </span>
-      <span className="row-date">
-        Review <DateLabel date={release.reviewDate} />
+      <span className="row-owner">{release.owner}</span>
+      <span className="row-area">{release.area}</span>
+      <span>
+        <span className="row-label">Review date </span>
+        <DateLabel date={release.reviewDate} />
       </span>
     </li>
+  );
+}
+
+// Shown once, above the first rows. Narrow screens and screen readers get the labels inside each row.
+function ColumnLabels() {
+  return (
+    <div className="columns" aria-hidden="true">
+      <span>Priority</span>
+      <span>Owner</span>
+      <span>Area</span>
+      <span>Review date</span>
+    </div>
   );
 }

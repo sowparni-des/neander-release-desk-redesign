@@ -18,7 +18,7 @@ export function StatusBadge({ status }: { status: Status }) {
 }
 
 export function PriorityLabel({ priority }: { priority: Release['priority'] }) {
-  return <span className="priority" data-priority={priority}>{priority} priority</span>;
+  return <span className="priority" data-priority={priority}>{priority}<span className="row-label"> priority</span></span>;
 }
 
 const iconPaths: Record<Decision, string> = {
