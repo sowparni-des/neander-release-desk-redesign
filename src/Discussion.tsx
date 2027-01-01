@@ -32,6 +32,7 @@ export function Discussion({ release, added }: { release: Release; added: Commen
                 {entry.author}
                 {entry.decision === 'Approved' && ' approved this release'}
                 {entry.decision === 'Changes requested' && ' requested changes'}
+                {entry.decision === 'Pending review' && ' moved this back to review'}
               </strong>
               <DateLabel date={entry.date} />
             </div>
@@ -56,7 +57,7 @@ export function Discussion({ release, added }: { release: Release; added: Commen
         />
         {error && <p id="comment-error" className="field-error" role="alert">{error}</p>}
         <div className="composer-footer">
-          <p id="comment-hint">Ask a question or reply. This won’t change the status.</p>
+          <p id="comment-hint">{release.owner} owns this release. Comments don’t change its status.</p>
           <button type="button" className="button" onClick={post}>Comment</button>
         </div>
       </div>

@@ -1,7 +1,8 @@
 export const statuses = ['Pending review', 'Approved', 'Draft', 'Changes requested'] as const;
 
 export type Status = (typeof statuses)[number];
-export type Decision = Extract<Status, 'Approved' | 'Changes requested'>;
+// 'Pending review' means an earlier decision was withdrawn.
+export type Decision = Exclude<Status, 'Draft'>;
 
 export interface Comment {
   author: string;

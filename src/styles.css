@@ -86,6 +86,9 @@ h1:focus-visible { outline: none; }
 .decision-field label { font-size: 0.9375rem; font-weight: 600; }
 .decision-field textarea { display: block; margin-top: 6px; }
 .decision-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.result-links { display: flex; gap: 20px; padding-left: 28px; }
+.button.quiet { border-color: transparent; }
+.field-hint { color: var(--muted); font-size: 0.875rem; margin-top: 6px; }
 .result-date { color: var(--muted); font-size: 0.875rem; padding-left: 28px; }
 .result-icon { flex: none; }
 .result-icon circle { fill: #b06f14; }
@@ -93,8 +96,8 @@ h1:focus-visible { outline: none; }
 [data-result="Approved"] .result-icon circle { fill: #2f7d47; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .result.is-mine { animation: settle 220ms ease-out; }
-  .is-mine .result-icon path { animation: draw 320ms 120ms ease-out both; stroke-dasharray: 14; }
+  .result.is-new { animation: settle 220ms ease-out; }
+  .is-new .result-icon path { animation: draw 320ms 120ms ease-out both; stroke-dasharray: 14; }
   @keyframes settle { from { opacity: 0; transform: translateY(6px); } }
   @keyframes draw { from { stroke-dashoffset: 14; } }
 }
@@ -171,7 +174,6 @@ h1:focus-visible { outline: none; }
   .decision h2 { font-size: 1rem; }
   .decision-actions { margin-top: 10px; }
   .decision-actions .button { flex: 1 1 auto; }
-  .decision > .text-button { display: block; margin: 2px auto -8px; }
 }
 
 @media (max-width: 600px) {

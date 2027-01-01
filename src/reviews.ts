@@ -69,6 +69,12 @@ export function recordDecision(releaseId: string, decision: Decision, text: stri
   addEntry(releaseId, { text, decision });
 }
 
+export function setDecisionNote(releaseId: string, text: string) {
+  const entries = reviews[releaseId] ?? [];
+  const latest = latestDecision(releaseId, reviews);
+  saveReviews({ ...reviews, [releaseId]: entries.map((entry) => (entry === latest ? { ...entry, text } : entry)) });
+}
+
 // Removes your latest decision, so the release goes back to the status it had before.
 export function undoDecision(releaseId: string) {
   const entries = reviews[releaseId] ?? [];
