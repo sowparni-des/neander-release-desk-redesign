@@ -30,6 +30,7 @@ Going through the app with Claude also turned up a few I hadn't noticed: the fee
 - Releases are grouped by status, with pending ones first and the highest priority at the top. You can still sort by review date.
 - The count cards and the status dropdown became one row of filters.
 - Each row reads straight across in labelled columns, and the whole row opens the release.
+- I removed the left sidebar, because Releases was its only section. That gives the list more room.
 
 **Understanding a release**
 - The page follows the order you need it in: context, preview, discussion, decision.
@@ -62,7 +63,7 @@ The part I'm happiest with is how comments and decisions now work. Approve, Requ
 - Resolve comments, and filter by resolved and unresolved
 - Link to a working prototype from each release
 - Add reviewer roles, so it's clear who can approve
-- Try it with people who review releases for a living, and test it on more real devices
+- Bring the left sidebar back if the app gets more sections alongside Releases
 
 ## AI tools and references
 
