@@ -69,12 +69,29 @@ export function recordDecision(releaseId: string, decision: Decision, text: stri
   addEntry(releaseId, { text, decision });
 }
 
+// Removes your latest decision, so the release goes back to the status it had before.
+export function undoDecision(releaseId: string) {
+  const entries = reviews[releaseId] ?? [];
+  const index = entries.map((entry) => Boolean(entry.decision)).lastIndexOf(true);
+  if (index === -1) return;
+  const { [releaseId]: _, ...others } = reviews;
+  const remaining = entries.filter((_, position) => position !== index);
+  saveReviews(remaining.length ? { ...others, [releaseId]: remaining } : others);
+}
+
 export function resetReviews() {
   saveReviews({});
 }
 
 export function latestDecision(releaseId: string, reviews: Reviews) {
   return reviews[releaseId]?.filter((entry) => entry.decision).at(-1);
+}
+
+const priorityOrder = { High: 0, Medium: 1, Low: 2 };
+
+// Most urgent first: by priority, then by the earliest review date.
+export function byUrgency(a: Release, b: Release) {
+  return priorityOrder[a.priority] - priorityOrder[b.priority] || a.reviewDate.localeCompare(b.reviewDate);
 }
 
 export function currentStatus(release: Release, reviews: Reviews) {

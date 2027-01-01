@@ -1,10 +1,10 @@
 import { createRoot } from 'react-dom/client';
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
 import { releases, statuses } from './releases';
-import type { Decision, Release } from './releases';
+import type { Release } from './releases';
+import { DecisionPanel } from './DecisionPanel';
 import { Discussion } from './Discussion';
-import { currentStatus, recordDecision, resetReviews, useReviews } from './reviews';
+import { byUrgency, currentStatus, resetReviews, useReviews } from './reviews';
 import { DateLabel, StatusBadge } from './ui';
 import { clearUnsent } from './unsent';
 import './styles.css';
@@ -147,30 +147,9 @@ function App() {
 function ReleaseDetail({ release }: { release: Release }) {
   const reviews = useReviews();
   const reviewHistory = reviews[release.id] ?? [];
-  const [comment, setComment] = useState('');
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-  const commentInput = useRef<HTMLTextAreaElement>(null);
-
-  function submitReview(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const button = (event.nativeEvent as SubmitEvent).submitter;
-    if (!(button instanceof HTMLButtonElement)) return;
-
-    const decision = button.value as Decision;
-    const text = comment.trim();
-    if (decision === 'Changes requested' && !text) {
-      setError('Enter a comment explaining what needs to change.');
-      setNotice('');
-      commentInput.current?.focus();
-      return;
-    }
-
-    recordDecision(release.id, decision, text);
-    setComment('');
-    setError('');
-    setNotice(decision === 'Approved' ? 'Release approved.' : 'Changes requested.');
-  }
+  const next = releases
+    .filter((item) => item.id !== release.id && currentStatus(item, reviews) === 'Pending review')
+    .sort(byUrgency)[0];
 
   return (
     <>
@@ -209,34 +188,11 @@ function ReleaseDetail({ release }: { release: Release }) {
           </section>
         </div>
         <div className="detail-column">
-          <section className="panel detail-panel">
-            <h2>Review release</h2>
-            <form className="review-form" onSubmit={submitReview}>
-              <label htmlFor="review-comment">Review comment</label>
-              <textarea
-                id="review-comment"
-                ref={commentInput}
-                rows={4}
-                maxLength={1000}
-                value={comment}
-                onChange={(event) => {
-                  setComment(event.target.value);
-                  if (event.target.value.trim()) setError('');
-                }}
-                aria-invalid={error ? true : undefined}
-                aria-describedby={error ? 'comment-hint comment-error' : 'comment-hint'}
-              />
-              <p id="comment-hint">A comment is required when requesting changes.</p>
-              {error && <p id="comment-error" role="alert">{error}</p>}
-              <div className="review-buttons">
-                <button className="approve" type="submit" value="Approved">Approve</button>
-                <button className="changes" type="submit" value="Changes requested">Request changes</button>
-              </div>
-              <p className="notice" role="status">{notice}</p>
-            </form>
-          </section>
           <div className="panel detail-panel">
             <Discussion release={release} added={reviewHistory} />
+          </div>
+          <div className="panel detail-panel">
+            <DecisionPanel release={release} reviews={reviews} next={next} />
           </div>
         </div>
       </div>
